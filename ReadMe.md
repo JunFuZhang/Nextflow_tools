@@ -8,7 +8,7 @@ This guide provides step-by-step instructions for building, packaging, and deplo
 
 - **Base OS**: Ubuntu 22.04 LTS (Provides long-term glibc and toolchain stability).
 - **Java Runtime**: OpenJDK 17 LTS Headless.
-- **Nextflow Version**: Configurable via `NEXTFLOW_VERSION` build argument (defaults to `24.10.4` or `latest`).
+- **Nextflow Version**: Configurable via `NEXTFLOW_VERSION` build argument (defaults to `26.04.6` or `latest`).
 - **Singularity Protection**: Pre-downloads Nextflow's Java framework JAR files during build time to prevent `Error: Unable to access jarfile` when executed under read-only HPC file systems.
 - **POSIX Requirements**: Includes `procps` (`ps`, `top`), which Nextflow strictly requires for process resource monitoring.
 
@@ -28,7 +28,7 @@ FROM ubuntu:22.04
 
 LABEL maintainer="Bioinformatics Core Infrastructure" \
       description="Dedicated standalone Nextflow execution engine for HPC" \
-      version="24.10.4"
+      version="26.04.6"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -55,7 +55,7 @@ ENV PATH="${JAVA_HOME}/bin:/usr/local/bin:${PATH}"
 
 # 3. Install target Nextflow version and pre-download the Java Framework/JAR dependencies
 # Change NEXTFLOW_VERSION argument to 'latest' or a specific version tag as needed
-ARG NEXTFLOW_VERSION=24.10.4
+ARG NEXTFLOW_VERSION=26.04.6
 WORKDIR /opt/nextflow
 
 RUN export NXF_VER=${NEXTFLOW_VERSION} && \
@@ -81,7 +81,7 @@ Build the Docker image locally or on a machine with Docker root access.
 ### Standard Build (Default Version)
 
 ```bash
-docker build -t nextflow-engine:24.10.4 -f Dockerfile.nextflow .
+docker build -t nextflow-engine:26.04.6 -f Dockerfile.nextflow .
 ```
 
 ### Build with a Specific Version Override
@@ -101,19 +101,19 @@ On HPC systems where Docker cannot be run directly due to security privileges, c
 ### Method A: Convert from Local Docker Daemon
 
 ```bash
-singularity build nextflow-engine.sif docker-daemon://nextflow-engine:24.10.4
+singularity build nextflow-engine.sif docker-daemon://nextflow-engine:26.04.6
 ```
 
 ### Method B: Push to Registry & Pull on HPC
 
 1. Push to Docker Hub or Quay.io:
    ```bash
-   docker tag nextflow-engine:24.10.4 yourusername/nextflow-engine:24.10.4
-   docker push yourusername/nextflow-engine:24.10.4
+   docker tag nextflow-engine:26.04.6 yourusername/nextflow-engine:26.04.6
+   docker push yourusername/nextflow-engine:26.04.6
    ```
 2. Pull directly on the HPC Login Node:
    ```bash
-   singularity pull nextflow-engine.sif docker://yourusername/nextflow-engine:24.10.4
+   singularity pull nextflow-engine.sif docker://yourusername/nextflow-engine:26.04.6
    ```
 
 ---
@@ -129,9 +129,8 @@ singularity exec nextflow-engine.sif nextflow -version
 **Expected Output:**
 ```text
       N E X T F L O W
-      version 24.10.4 build 5932
-      created 20-11-2024 16:32 UTC 
-      cite doi:10.1038/nbt.3820
+      version 26.04.6
+      created 07-10-2026
       http://nextflow.io
 ```
 
