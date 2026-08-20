@@ -1,0 +1,51 @@
+# ==============================================================================
+# Dedicated Dockerfile for Standalone Nextflow Engine
+# Target Environment: HPC Slurm / Apptainer (Singularity)
+# Base OS: Ubuntu 22.04 LTS
+# ==============================================================================
+FROM ubuntu:22.04
+
+LABEL maintainer="Bioinformatics Core" \
+      description="Dedicated standalone Nextflow execution engine for HPC" \
+      version="26.04.6"
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# 1. Install system tools, OpenJDK 17 LTS, and POSIX prerequisites
+# Note: procps (containing the 'ps' command) is mandatory for Nextflow task resource monitoring
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openjdk-17-jre-headless \
+    curl \
+    wget \
+    git \
+    bash \
+    procps \
+    ca-certificates \
+    graphviz \
+    python3 \
+    unzip \
+    rsync \
+    && rm -rf /var/lib/apt/lists/*
+
+# 2. Configure Java and Nextflow environment variables
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+ENV NXF_HOME=/opt/nextflow_home
+ENV PATH="${JAVA_HOME}/bin:/usr/local/bin:${PATH}"
+
+# 3. Install target Nextflow version and pre-download the Java Framework/JAR dependencies
+# Change NEXTFLOW_VERSION argument to 'latest' or a specific version tag as needed
+ARG NEXTFLOW_VERSION=26.04.6
+WORKDIR /opt/nextflow
+
+RUN export NXF_VER=${NEXTFLOW_VERSION} && \
+    curl -sRX GET "https://get.nextflow.io" | bash && \
+    chmod +x nextflow && \
+    mv nextflow /usr/local/bin/ && \
+    mkdir -p /opt/nextflow_home && \
+    chmod -R 777 /opt/nextflow_home && \
+    nextflow -version
+
+# 4. Set default working directory
+WORKDIR /data
+
+CMD ["/bin/bash"]
